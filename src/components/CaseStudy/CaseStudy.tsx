@@ -6,9 +6,12 @@ import { FadeInBlock, FadeInText } from "@/components/FadeIn";
 import { ImageLightbox } from "@/components/ImageLightbox";
 import {
   caseStudySections,
+  isCaseStudyHeading,
   isCaseStudyImage,
   isCaseStudyImageRow,
+  isCaseStudyTable,
   type CaseStudyImage,
+  type CaseStudyTable,
   type Project,
 } from "@/data/projects";
 import styles from "./CaseStudy.module.css";
@@ -102,6 +105,17 @@ export function CaseStudy({ project }: CaseStudyProps) {
                       </div>
                     ) : isCaseStudyImage(block) ? (
                       <CaseFigure key={block.src} image={block} />
+                    ) : isCaseStudyHeading(block) ? (
+                      <div
+                        key={block.heading}
+                        className={styles.subheading}
+                        role="heading"
+                        aria-level={3}
+                      >
+                        <FadeInText>{block.heading}</FadeInText>
+                      </div>
+                    ) : isCaseStudyTable(block) ? (
+                      <CaseTable key={block.table.caption} table={block.table} />
                     ) : (
                       <div key={block} className={styles.paragraph}>
                         <FadeInText lines>{block}</FadeInText>
@@ -129,6 +143,38 @@ export function CaseStudy({ project }: CaseStudyProps) {
         />
       ) : null}
     </OpenImage.Provider>
+  );
+}
+
+function CaseTable({ table }: CaseStudyTable) {
+  return (
+    <FadeInBlock className={styles.tableFade}>
+      <div className={styles.tableFrame}>
+        <table className={styles.table}>
+          <caption className={styles.srOnly}>{table.caption}</caption>
+          <thead>
+            <tr>
+              {table.head.map((label) => (
+                <th key={label} scope="col">
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map(([label, ...cells]) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {cells.map((cell, i) => (
+                  <td key={i}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {table.note ? <p className={styles.tableNote}>{table.note}</p> : null}
+    </FadeInBlock>
   );
 }
 

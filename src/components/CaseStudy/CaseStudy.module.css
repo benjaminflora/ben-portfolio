@@ -203,6 +203,90 @@
   color: var(--atlas-base-text-body);
 }
 
+/* Subheading within a section; sits closer to the text it introduces. */
+.subheading {
+  margin-bottom: calc(var(--case-study-gap) * -0.625);
+  font-family: var(--font-sans);
+  font-size: var(--body-font-size);
+  font-weight: 600;
+  line-height: var(--body-line-height);
+  letter-spacing: var(--subtitle-letter-spacing);
+  color: var(--atlas-base-color-gray-12);
+}
+
+/* Comparison table, framed like the metrics strip. */
+.tableFade,
+.tableFade :global([data-fade-item]) {
+  display: block;
+  width: 100%;
+}
+
+.tableFrame {
+  overflow-x: auto;
+  border: 1px solid var(--atlas-border-subtle);
+  border-radius: var(--project-card-radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--atlas-base-text-body);
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-weight: 500;
+  color: var(--atlas-base-text-tertiary);
+}
+
+.table tbody th {
+  width: 40%;
+  font-weight: 500;
+  color: var(--atlas-base-color-gray-12);
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--atlas-border-subtle);
+}
+
+.tableNote {
+  margin-top: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--atlas-base-text-tertiary);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .table {
+    font-size: 14px;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 12px;
+  }
+}
+
 /* About bio: the home hero subtitle's type (Hero .subtitle), so the two
    introductions read the same. */
 .paragraphIntro {

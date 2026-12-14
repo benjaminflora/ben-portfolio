@@ -19,7 +19,27 @@ export type CaseStudyImage = {
 /** Images shown side by side in one row (e.g. two portrait photos). */
 export type CaseStudyImageRow = { row: CaseStudyImage[] };
 
-export type CaseStudyBlock = string | CaseStudyImage | CaseStudyImageRow;
+/** A subheading within a section. */
+export type CaseStudyHeading = { heading: string };
+
+/** A small comparison table; the first cell of each row is its label. */
+export type CaseStudyTable = {
+  table: {
+    /** Read out by screen readers; not shown. */
+    caption: string;
+    head: string[];
+    rows: string[][];
+    /** Small print under the table, e.g. sources. */
+    note?: string;
+  };
+};
+
+export type CaseStudyBlock =
+  | string
+  | CaseStudyImage
+  | CaseStudyImageRow
+  | CaseStudyHeading
+  | CaseStudyTable;
 
 export type CaseStudyContent = Partial<
   Record<CaseStudySectionKey, CaseStudyBlock[]>
@@ -70,6 +90,18 @@ export function isCaseStudyImageRow(
   block: CaseStudyBlock,
 ): block is CaseStudyImageRow {
   return typeof block !== "string" && "row" in block;
+}
+
+export function isCaseStudyHeading(
+  block: CaseStudyBlock,
+): block is CaseStudyHeading {
+  return typeof block !== "string" && "heading" in block;
+}
+
+export function isCaseStudyTable(
+  block: CaseStudyBlock,
+): block is CaseStudyTable {
+  return typeof block !== "string" && "table" in block;
 }
 
 export function getCaseStudyDescription(content: CaseStudyContent) {
@@ -299,6 +331,107 @@ export const projectsByCategory: Record<ProjectCategory, Project[]> = {
           alt: "AfterQuery Experts in Everything billboard with paper planes, photographed in daylight with two people standing in front",
         },
       ],
+    },
+    {
+      id: "design-5",
+      card: {
+        title: "Atlas",
+        description: "Agent logic chains for design systems.",
+        meta: "Directed Research • 2026",
+      },
+      slug: "atlas",
+      title: "Design System Automation with Atlas",
+      company: "USC Iovine and Young Academy",
+      role: "Directed Research",
+      status: "ongoing",
+      metrics: [
+        { value: "152", label: "tokens built" },
+        { value: "9", label: "components built" },
+        { value: "62/100", label: "test run grade" },
+        { value: "13m 04s", label: "vs. 2m 16s one-shot" },
+      ],
+      imageSrc: "/projects/atlas-canvas.png",
+      imageAlt:
+        "The Atlas canvas: eight specialist agents grouped into Understand, Build, and Verify, with arrows showing how they hand work to each other",
+      caseStudy: {
+        summary: [
+          "This semester, I researched agentic logic chains, specifically how to apply them to design. I built an app that I call Atlas. You can prompt an orchestrator agent, and it shows you visually how these agents build off of each other and how that logic chain materializes.",
+        ],
+        problem: [
+          "Since the summer, I’ve been working at Sift. Sift is telemetry software for hardware teams working on complex machinery. I was brought in to add a certain level of polish throughout the platform, but also to build the design system, which goes hand in hand with that.",
+          "What I saw when I joined, and this is across the industry right now, is that coding is no longer the bottleneck. Design and coding used to go hand in hand and keep pace with each other. But now, with AI and agents getting so good at coding, even someone like me can technically ship a product. What I found is that design is becoming the bottleneck.",
+          "I would build a component, align the design team on the vision, write out a spec, and hand it off to the engineers. I tried implementing components myself, with my limited understanding of source code and how design systems are typically structured within the code. I ran into a few problems.",
+          { heading: "Code hygiene" },
+          "I don’t necessarily know how components for a design system are structured within our specific code base. The feedback I got from engineers was that the code didn’t comply with the system they had in place. It required prior knowledge of how they coded those components, which I needed to hand off to my agent.",
+          { heading: "Visual quality" },
+          "It didn’t accurately reflect all of the design decisions I’d made. Part of the reason is that a lot of that context is missing, which leads to the next two.",
+          { heading: "Unspoken intent and missing information" },
+          "There’s a lot of decision making that happens between the design team and colleagues in the organization that is not always shared with an agent when you start a conversation. You can build a design spec that lists out all the different behaviors and permutations and properties of a single component, but that takes hours and hours, sometimes weeks, for a semi-complex component. The whole point was to stop design from being the bottleneck.",
+          { heading: "The opportunity" },
+          "How might we let designers and non-technical teammates implement designs directly in code, in line with their org’s design system and engineering standards, so teams spend less time on handoff and more time designing?",
+        ],
+        process: [
+          { heading: "Best practices" },
+          "The first is starting with a spec: trying to get as much information on the behaviors and different permutations of the design component onto a piece of paper or a file that an agent can read. One quick win is making specific layers within the doc LLM-readable. This might be encoding instructions or writing out the semantic value of the layer in the name itself.",
+          "That leads into the second best practice, which is building skills. I built a Figma skill to build out our icon library in Figma. We’d pull an icon into Figma and then take seven or eight steps to change the frame, detach it from the Font Awesome components, and add it to the icons component in our own Figma file. I created a set of Figma frames, and by naming them, I could easily point the skill to the frames I wanted each icon placed in.",
+          { heading: "Inspiration" },
+          "I got this idea while listening to the Dive Club podcast, hosted by Ridd. Recently, he had Ramp’s creative director on the show, who walked through their generative brand bot. They built a bot, connected to their Slack, Figma, and Notion, that can generate brand assets fully compliant with their brand.",
+          "My takeaway is that you have this large creative task at hand, which is building a brand asset with the materials that you currently have. But for LLMs, if you want to add guidelines, you have to add concrete, deterministic steps within that process.",
+          { heading: "The orchestrator and siloed sub-agents" },
+          "I wanted to use deterministic steps, chained together through agents (what I call a logic chain), to produce the desired output. I had this idea of an orchestrator agent with three sub-agents, where each one’s context was limited to the artifact from the agent before it.",
+          "The orchestrator agent is split into three subsections: a design auditor, which reads the Figma file and documents tokens; a code builder, which reads, writes, and audits the code base; and a visual reviewer, which comes last, simulating human visual checks. This also loops in actual human visual checks, which it’ll prompt you for.",
+          "The code builder had no previous context other than the artifact it was handed. Through this, you can add specific steps in the process, and you can save a lot of context window space. This also helps because the reviewer doesn’t have the code builder’s decisions in its context window. A visual reviewer is siloed in its memory, so all it’s focused on is: is this the same as the desired intent?",
+          { heading: "Adding structure raises accuracy" },
+          "Each gain comes from swapping a probabilistic step for a deterministic one: a schema, a vote, or real code.",
+          {
+            table: {
+              caption: "Benchmark results without and with each technique",
+              head: ["Technique", "Without", "With"],
+              rows: [
+                ["Structured outputs (JSON schema adherence)", "<40%", "100%"],
+                ["Majority vote (GSM8K math, PaLM-540B)", "56.5%", "74.4%"],
+                ["Code execution (AIME 2025, GPT-5 → GPT-5 Pro + Python)", "94.6%", "100%"],
+              ],
+              note: "Sources: OpenAI Structured Outputs (2024), Wang et al., Self-Consistency (2022), OpenAI GPT-5 launch (2025).",
+            },
+          },
+        ],
+        solution: [
+          "I had this idea for the orchestrator agent, but I wasn’t sure how to build it, and I also knew I wanted to test a bunch of different iterations throughout the process. So I built Atlas. Once the chain is generated, you can enrich each agent’s file using an Anthropic API key. Then you can export those agent docs as Markdown files, which you then hand off to an agent.",
+          "Atlas’s chat window is connected to Claude, so you can have a back-and-forth conversation. Before setting up this system, I can do my own research within the app on what the best system would be, and then I can ask it to generate.",
+          {
+            src: "/projects/atlas-node-context.png",
+            alt: "Atlas with the Design Analyst agent selected: its inputs, outputs, and Markdown file in a side panel, and the agent added as context in the chat",
+          },
+          "Another thing you can do, before building the files, is select an individual node and add it as context to your next chat. Or, after a node is enriched with its Markdown file, I can click on it, add it to my chat, and ask a question or request changes to that specific step.",
+          "I also built a grading feature within Atlas where you can copy a prompt and add it to the Claude Code session in which you ran that agent system. It generates a reply that you can then paste back into the app to be graded. Atlas gave my test session a 62/100. This is not the best that I can do, but what it does tell me is that there is room for improvement. Based on that grade, I can reprompt Atlas with everything it learned from the test, and it’ll update the orchestrator to improve it, which I can then test again.",
+        ],
+        result: [
+          "To test this, I ran two side-by-side Claude Code sessions. In one, I asked it to implement a Spotify Figma frame in as much detail as possible, and asked it to record the token usage and the time elapsed. In the other, I gave it the same task, but it used the agent structure that I had previously made in Atlas.",
+          {
+            table: {
+              caption: "Spotify frame built without and with the Atlas plan",
+              head: ["", "Without plan", "With plan"],
+              rows: [
+                ["Build time", "2m 16s", "13m 04s, with reviews"],
+                ["Context tokens added", "+36k", "+117k"],
+                ["Prototype links", "All 10 wired", "Stubbed as events"],
+                ["Design system", "None built", "152 tokens, 9 components"],
+                ["Extra coding work", "Screen only", "Token script, a11y, states"],
+                ["Responsive at 375px", "Breaks", "Holds"],
+              ],
+              note: "Both builds closely matched the Figma frame at 428 × 926.",
+            },
+          },
+          "I was surprised by the results. It may not validate what I was trying to prove, but that’s still a valuable lesson. On its face, the run without the plan was much faster, a lot cheaper, and accurate.",
+          "The important caveat is that while the Atlas run cost a lot more and took longer, it did a lot more as well. It built a design system around this frame. Everything within it was tied to a component in the source code. It was trying to build the design system behind this app rather than just replicating it.",
+        ],
+        takeaways: [
+          "For quick, low-scope design implementation tasks like prototyping and testing, the one-shot prompt performed a lot better. But for complex, repeatable tasks that require a lot of guidance and instruction, for example the code hygiene standards for the design system, planning lets you bake those steps into the agent flow. Practically within an organization, both of these methods work.",
+          "If I’m a design director and I come up with a system that I want standardized across the company, I don’t necessarily need to communicate exactly how these things should be built out. I can make the system, I can test it myself, and then every prompt that includes this agent plan will comply with what I set.",
+          "I didn’t build this app to be the outcome of my directed research; I built it to help me with my research. Now I want to build it into a full platform that makes me a lot more efficient as a designer. I see Atlas as more than a canvas where you build nodes and plan out agents. It’s the entire life cycle: building it out, testing, maintaining, and improving.",
+        ],
+      },
     },
   ],
   writing: [],
