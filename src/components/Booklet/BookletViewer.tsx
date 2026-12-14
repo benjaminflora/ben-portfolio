@@ -290,7 +290,7 @@ export function BookletViewer({ ref, className }: BookletViewerProps) {
     }
   }, [phase]);
 
-  // Inside pages (large drawings, guest replays) render only once the book
+  // Inside pages (sketches, guest drawings) render only once the book
   // has finished growing into the reader: decoding them mid-animation stalls
   // it. The book is closed while it opens, so nothing visible is missing.
   const [pagesShown, setPagesShown] = useState(false);

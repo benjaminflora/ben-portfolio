@@ -17,7 +17,7 @@ import {
 } from "react";
 import { sketches, type Sketch } from "@/data/sketches";
 import { groupPages, type GuestDrawing, type GuestPage as GuestPageData } from "@/lib/guestbook";
-import { GuestReplay } from "./GuestReplay";
+import { GuestDrawings } from "./GuestDrawings";
 import { useGuestDrawings } from "./guestState";
 import { LINE_SCALE, PEN_BY_ID, type PenId } from "./pens";
 import { paintSegment } from "./paint";
@@ -72,7 +72,7 @@ interface BookletProps {
   paused?: boolean;
   /** Pen in hand: page presses draw instead of turning. */
   pen?: PenId | null;
-  /** Renders what's on the inside pages (drawings, guest replays). The
+  /** Renders what's on the inside pages (sketches, guest drawings). The
    * reader holds this off while it opens, so decoding the large drawings
    * doesn't stall the opening animation. */
   showPages?: boolean;
@@ -346,27 +346,12 @@ const PagesShownContext = createContext(true);
  * paint only there, so the next turn is ready but far pages cost nothing. */
 const NearFacesContext = createContext<ReadonlySet<string>>(new Set());
 
-/** Guest pages visible on the open spread, while the reader is up. */
-const VisibleFacesContext = createContext<ReadonlySet<string>>(new Set());
-
-/** A guest page: replays everyone's drawings on it (each with their name
- * cursor) each time it comes into view in the reader, and can be drawn on to
- * add to it. */
+/** A guest page: everyone's drawings on it, each with a name tag. It can be
+ * drawn on to add to it. */
 function GuestPage({ faceKey, page }: { faceKey: string; page: GuestPageData }) {
   const pen = useContext(DrawingContext);
   const shown = useContext(PagesShownContext);
   const near = useContext(NearFacesContext).has(faceKey);
-  const visible = useContext(VisibleFacesContext).has(faceKey);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    if (!visible) {
-      setPlaying(false);
-      return;
-    }
-    // Let the page finish turning before the pen starts.
-    const timer = window.setTimeout(() => setPlaying(true), 450);
-    return () => window.clearTimeout(timer);
-  }, [visible]);
   // The closed hero book never shows inside pages, and the reader holds them
   // back while it opens (and away from the open spread): paint nothing then.
   // The drawing surface stays, so marks made on this page are kept.
@@ -374,7 +359,7 @@ function GuestPage({ faceKey, page }: { faceKey: string; page: GuestPageData }) 
   if (!near) return <DrawSurface pageId={faceKey} />;
   return (
     <>
-      <GuestReplay layers={page.layers} playing={playing} />
+      <GuestDrawings layers={page.layers} />
       <DrawSurface pageId={faceKey} />
     </>
   );
@@ -658,12 +643,6 @@ export function Booklet({
       }
     : { "aria-hidden": true };
 
-  // Guest pages replay only in the open reader, on the spread showing them.
-  // (Not paused for a drag: switching replays off mid-swipe repaints whole
-  // pages right as the leaf starts moving.)
-  const showing = size === "reader" && !paused;
-  const leftKey = faces[current * 2 - 1]?.key;
-  const rightKey = current < leafCount ? faces[current * 2]?.key : undefined;
   // Spread n shows faces 2n-1 and 2n; keep one spread either side ready.
   // Follows the page once it has landed, so building the next guest pages
   // never competes with the turn itself (the spread being turned to was
@@ -691,10 +670,6 @@ export function Booklet({
     }
     return keys;
   }, [faces, settled]);
-  const visibleFaces = useMemo(
-    () => new Set(showing ? [leftKey, rightKey].filter((k): k is string => !!k) : []),
-    [showing, leftKey, rightKey],
-  );
 
   return (
     <div
@@ -708,7 +683,6 @@ export function Booklet({
     >
       <PagesShownContext.Provider value={showPages}>
       <NearFacesContext.Provider value={nearFaces}>
-      <VisibleFacesContext.Provider value={visibleFaces}>
       <DrawingContext.Provider value={interactive ? (pen ?? null) : undefined}>
         <div className={styles.float}>
           <div
@@ -765,7 +739,6 @@ export function Booklet({
           </div>
         </div>
       </DrawingContext.Provider>
-      </VisibleFacesContext.Provider>
       </NearFacesContext.Provider>
       </PagesShownContext.Provider>
       <span className={styles.shadow} aria-hidden="true" />

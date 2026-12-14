@@ -1,7 +1,7 @@
 import { PEN_BY_ID, type PenId } from "./pens";
 
 /* Painting ink onto a page canvas, shared by the sketchbook's drawing pages
- * and the guest-drawing replays so both lay down identical marks. */
+ * and the guest drawings so both lay down identical marks. */
 
 /** Anything with a pen and [x, y, width] points over the page width. */
 export type PaintableStroke = { pen: PenId; points: number[]; color?: string };
@@ -11,6 +11,14 @@ function grain(i: number) {
   const x = Math.sin(i * 12.9898) * 43758.5453;
   return x - Math.floor(x);
 }
+
+/** Ink wicking past the nib: [multiple of the line width, opacity]. */
+const INK_BLEED = [
+  [3, 0.006],
+  [2.4, 0.01],
+  [1.9, 0.016],
+  [1.45, 0.03],
+] as const;
 
 /** Draws the segment ending at point `i` (or a dot for a single point). */
 export function paintSegment(ctx: CanvasRenderingContext2D, stroke: PaintableStroke, i: number, size: number) {
@@ -23,10 +31,7 @@ export function paintSegment(ctx: CanvasRenderingContext2D, stroke: PaintableStr
   const ink = pen.kind !== "eraser" && stroke.color ? stroke.color : pen.ink;
   ctx.strokeStyle = ink;
   ctx.fillStyle = ink;
-  // Water-based dye wicks into the paper a little past the nib.
   const width = (i === 0 ? w1 : (p[i * 3 - 1] + w1) / 2) * size;
-  ctx.shadowColor = pen.kind === "ink" ? `${ink}24` : "transparent";
-  ctx.shadowBlur = pen.kind === "ink" ? width * ctx.getTransform().a * 1.4 : 0;
   if (i === 0) {
     ctx.beginPath();
     ctx.arc(x1 * size, y1 * size, (w1 * size) / 2, 0, Math.PI * 2);
@@ -34,10 +39,20 @@ export function paintSegment(ctx: CanvasRenderingContext2D, stroke: PaintableStr
     return;
   }
   const [x0, y0] = [p[i * 3 - 3], p[i * 3 - 2]];
-  ctx.lineWidth = width;
   ctx.beginPath();
   ctx.moveTo(x0 * size, y0 * size);
   ctx.lineTo(x1 * size, y1 * size);
+  if (pen.kind === "ink") {
+    // Soft edge from wider, fainter passes. Not shadowBlur: blurring every
+    // segment froze the sketchbook for up to a second on busy pages.
+    for (const [spread, alpha] of INK_BLEED) {
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = width * spread;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = pen.alpha;
+  }
+  ctx.lineWidth = width;
   ctx.stroke();
 }
 

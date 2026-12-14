@@ -8,8 +8,8 @@ import styles from "./SendToBen.module.css";
 
 /* "Send to Ben": a visitor sends what they drew, with their name. From a
  * blank page it becomes a guest page of its own; on someone's guest page it's
- * added to that page. Ben reviews it by email first; approved drawings replay
- * with the visitor's name cursor. */
+ * added to that page. Ben reviews it by email first; approved drawings appear
+ * with the visitor's name tag. */
 
 type Status = "idle" | "open" | "sending" | "sent" | "error";
 

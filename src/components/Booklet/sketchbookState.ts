@@ -20,8 +20,8 @@ export interface SketchbookState {
 }
 
 /** Points are [x, y, width] triples, normalised to the page width; `t` holds
- * when each point was laid down (ms, page clock), so a drawing can be sent to
- * Ben as a replayable recording. */
+ * when each point was laid down (ms, page clock), sent along with a
+ * drawing when it goes to Ben. */
 export type Stroke = { pen: PenId; points: number[]; t: number[]; color?: string };
 
 type Entry = { pageId: string; stroke: Stroke };

@@ -114,7 +114,7 @@ export async function sendReviewEmail(drawing: GuestDrawing, reviewUrl: string) 
       html: `
         <div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5;color:#111">
           <p><strong>${name}</strong> ${drawing.pageId ? "added to a guest page in" : "sent a drawing for"} your sketchbook (${drawing.strokes.length} strokes).</p>
-          <p>Watch it being drawn, then approve or reject it:</p>
+          <p>Take a look, then approve or reject it:</p>
           <p><a href="${reviewUrl}" style="display:inline-block;padding:10px 16px;background:#111;color:#fff;border-radius:8px;text-decoration:none">Review drawing</a></p>
           <p style="color:#888;font-size:13px">Nothing is published until you approve it.</p>
         </div>`,

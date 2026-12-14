@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/atlas";
-import { GuestReplay } from "@/components/Booklet/GuestReplay";
+import { GuestDrawings } from "@/components/Booklet/GuestDrawings";
 import type { GuestDrawing } from "@/lib/guestbook";
 import styles from "./review.module.css";
 
@@ -18,16 +18,14 @@ export function ReviewPanel({
   id: string;
   token: string;
   drawing: GuestDrawing | null;
-  /** The page this drawing adds to, if any (shown finished underneath). */
+  /** The page this drawing adds to, if any (shown underneath). */
   under: GuestDrawing[];
   initialStatus: Status;
 }) {
   const [status, setStatus] = useState<Status>(initialStatus);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // Bumped to replay from the start.
-  const [take, setTake] = useState(0);
-  // Stable, so re-renders (e.g. pressing Approve) don't restart the replay.
+  // Stable, so re-renders (e.g. pressing Approve) don't repaint the drawing.
   const layers = useMemo(() => (drawing ? [drawing] : []), [drawing]);
 
   const decide = async (action: "approve" | "reject") => {
@@ -68,16 +66,11 @@ export function ReviewPanel({
 
       {drawing ? (
         <div className={styles.sheet}>
-          <GuestReplay key={take} layers={layers} under={under} playing />
+          <GuestDrawings layers={layers} under={under} />
         </div>
       ) : null}
 
       <div className={styles.actions}>
-        {drawing ? (
-          <Button variant="ghost" onClick={() => setTake((n) => n + 1)}>
-            Replay
-          </Button>
-        ) : null}
         {status === "pending" ? (
           <>
             <Button variant="secondary" disabled={busy} onClick={() => decide("reject")}>

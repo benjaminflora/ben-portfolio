@@ -1,0 +1,49 @@
+/* A size container, so tags can be placed in page widths (cqw) like the
+   strokes they belong to, at any book size. */
+.drawings {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+/* Marks multiply into the paper like the sketchbook's own drawing layer. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+
+/* Name tag hovering beside a drawing (placed by placeTags); its tight corner
+   points back at the ink. */
+.tag {
+  position: absolute;
+  top: calc(var(--y) * 100cqw);
+  left: calc(var(--x) * 100cqw);
+  /* Long names shorten with "…" at the page edge. */
+  max-width: calc((0.98 - var(--x)) * 100cqw);
+  padding: 2px 6px 3px;
+  border-radius: 4px 9px 9px 9px;
+  background: var(--tag-color);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: clamp(8px, 3.2cqw, 12px);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Near the page's right edge: the tag ends at its point instead. */
+.tag[data-flip] {
+  left: auto;
+  right: calc((1 - var(--x)) * 100cqw);
+  max-width: calc((var(--x) - 0.02) * 100cqw);
+  border-radius: 9px 4px 9px 9px;
+}
