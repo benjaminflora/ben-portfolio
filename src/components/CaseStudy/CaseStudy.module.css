@@ -311,8 +311,8 @@
 }
 
 .metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
   width: 100%;
   overflow: hidden;
@@ -321,8 +321,10 @@
   background: var(--atlas-border-subtle);
 }
 
+/* Cells grow, so an odd one out fills its row instead of leaving a gap. */
 .metric {
   display: flex;
+  flex: 1 1 140px;
   flex-direction: column-reverse;
   align-items: center;
   justify-content: center;

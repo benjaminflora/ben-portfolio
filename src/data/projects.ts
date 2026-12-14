@@ -347,6 +347,7 @@ export const projectsByCategory: Record<ProjectCategory, Project[]> = {
       metrics: [
         { value: "5", label: "interviews" },
         { value: "9", label: "components tested" },
+        { value: "15", label: "orchestrators built" },
       ],
       imageSrc: "/projects/atlas-canvas.png",
       imageAlt:
